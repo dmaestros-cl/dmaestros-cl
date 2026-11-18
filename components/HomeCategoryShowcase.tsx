@@ -5,10 +5,11 @@ import { ProductCardMedia } from "@/components/ProductCardMedia";
 import { ProductCardPrice } from "@/components/ProductCardPrice";
 import { ProductShippingNote } from "@/components/ProductShippingNote";
 import type { CatalogProduct } from "@/lib/catalog";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 function CategoryCarousel({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
   const carousel = useRef<HTMLDivElement>(null);
+  const carouselId = useId();
   const [edges, setEdges] = useState({ previous: false, next: false });
 
   useEffect(() => {
@@ -34,7 +35,21 @@ function CategoryCarousel({ title, count, children }: { title: string; count: nu
   }
 
   return <div className="home-carousel-shell">
-    <div ref={carousel} className="home-product-carousel" aria-label={`Productos de ${title}`}>{children}</div>
+    {(edges.previous || edges.next) && (
+      <div className="home-carousel-mobile-nav">
+        <button type="button" aria-label={`Ver productos anteriores de ${title}`} aria-controls={carouselId} disabled={!edges.previous} onClick={() => move(-1)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg>
+        </button>
+        <p>
+          <strong>{count} productos</strong>
+          <span>{edges.next ? "Desliza para ver más productos" : "Desliza para volver"}</span>
+        </p>
+        <button type="button" aria-label={`Ver más productos de ${title}`} aria-controls={carouselId} disabled={!edges.next} onClick={() => move(1)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+    )}
+    <div ref={carousel} id={carouselId} className="home-product-carousel" aria-label={`Productos de ${title}`}>{children}</div>
     {edges.previous && <button type="button" className="home-carousel-arrow is-prev" aria-label={`Ver productos anteriores de ${title}`} onClick={() => move(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg></button>}
     {edges.next && <button type="button" className="home-carousel-arrow is-next" aria-label={`Ver más productos de ${title}`} onClick={() => move(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7" /></svg></button>}
   </div>;
