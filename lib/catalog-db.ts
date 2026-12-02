@@ -1,13 +1,26 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { parseProductShippingScope } from "@/lib/product-shipping";
 import type { CatalogProduct } from "@/lib/catalog";
+
+// Share the active category list between the header and catalog for each request.
+export const getPublicCategories = cache(async () => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("name")
+    .eq("active", true)
+    .order("sort_order");
+  if (error) throw error;
+  return (data ?? []).map((category) => category.name);
+});
 
 export async function getPublicCatalog() {
   const supabase = await createClient();
   const [
     { data: productRows, error: productError },
-    { data: categoryRows, error: categoryError },
+    categories,
   ] = await Promise.all([
     supabase
       .from("products")
@@ -17,14 +30,9 @@ export async function getPublicCatalog() {
       .eq("active", true)
       .eq("categories.active", true)
       .order("created_at"),
-    supabase
-      .from("categories")
-      .select("name")
-      .eq("active", true)
-      .order("sort_order"),
+    getPublicCategories(),
   ]);
   if (productError) throw productError;
-  if (categoryError) throw categoryError;
   const products: CatalogProduct[] = (productRows ?? []).map((product) => {
     const category = Array.isArray(product.categories)
       ? product.categories[0]
@@ -57,7 +65,7 @@ export async function getPublicCatalog() {
     .maybeSingle();
   return {
     products,
-    categories: (categoryRows ?? []).map((category) => category.name),
+    categories,
     whatsappNumber: settings?.whatsapp_number ?? "",
   };
 }

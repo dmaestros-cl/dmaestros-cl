@@ -326,7 +326,7 @@ button, input { font:inherit; }
   .mobile-menu-control > button span { font-size:14px; font-weight:700; letter-spacing:3px; }
   .mobile-menu-control > button i,.mobile-menu-control > button i:before,.mobile-menu-control > button i:after { display:block; width:23px; height:2px; background:var(--navy); content:""; }
   .mobile-menu-control > button i { position:relative; }.mobile-menu-control > button i:before { position:absolute; top:-7px; }.mobile-menu-control > button i:after { position:absolute; top:7px; }
-  .mobile-menu-panel { position:absolute; top:100%; right:0; left:0; display:flex; flex-direction:column; padding:8px 25px 14px; border-top:1px solid #ececec; background:#fff; box-shadow:0 12px 22px #0002; line-height:normal; pointer-events:auto; }
+  .mobile-menu-panel { position:absolute; top:100%; right:0; left:0; display:flex; flex-direction:column; max-height:calc(100dvh - 124px); overflow-y:auto; overscroll-behavior-y:contain; padding:8px 25px 14px; border-top:1px solid #ececec; background:#fff; box-shadow:0 12px 22px #0002; line-height:normal; pointer-events:auto; }
   .mobile-menu-panel a { padding:13px 2px; border-bottom:1px solid #eee; color:var(--navy); font-size:14px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
   .search { width:188px; height:52px; padding:0 13px 0 17px; }.search input { font-size:17px; }.header-icon svg { width:36px; }
   .navline { display:none; }

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { useCart } from "@/components/CartProvider";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ProductSearch } from "@/components/ProductSearch";
 import { ResponsiveCategoryNav, type CategoryNavLink } from "@/components/ResponsiveCategoryNav";
+import { useStoreCategories } from "@/components/StoreCategoriesProvider";
 
 function HeaderIcon({ name }: { name: "location" | "user" | "cart" }) {
   const paths = {
@@ -14,22 +16,6 @@ function HeaderIcon({ name }: { name: "location" | "user" | "cart" }) {
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
 }
-
-const navigation: CategoryNavLink[] = [
-  { label: "TIENDA", href: "/tienda" },
-  { label: "MUEBLES", href: "/tienda?categoria=Muebles#catalogo" },
-  { label: "COMEDORES", href: "/tienda?categoria=Comedores#catalogo" },
-  { label: "CAVAS Y BARES", href: "/tienda?categoria=Cavas%20y%20bares#catalogo" },
-  { label: "CAJAS PARA CORCHOS", href: "/tienda?categoria=Cajas%20para%20corchos#catalogo" },
-  { label: "CAJAS MIXTAS", href: "/tienda?categoria=Cajas%20mixtas#catalogo" },
-  { label: "CAJAS DECORATIVAS", href: "/tienda?categoria=Cajas%20decorativas#catalogo" },
-  { label: "CAJAS DE ENTRETENCIÓN", href: "/tienda?categoria=Cajas%20de%20entretenci%C3%B3n#catalogo" },
-  { label: "JUEGOS DE CERVEZA", href: "/tienda?categoria=Juegos%20de%20cerveza#catalogo" },
-  { label: "JUGUETE LÚDICO DECORATIVO", href: "/tienda?categoria=Juguete%20l%C3%BAdico%20decorativo#catalogo" },
-  { label: "COFFEE BAR", href: "/tienda?categoria=Coffee%20Bar#catalogo" },
-  { label: "MASCOTAS", href: "/tienda?categoria=Mascotas#catalogo" },
-  { label: "PEDIDOS ESPECIALES", href: "mailto:contacto@dmaestros.cl?subject=Pedido%20especial" },
-];
 
 function BrandLogo({ filterId }: { filterId: string }) {
   return (
@@ -44,6 +30,16 @@ function BrandLogo({ filterId }: { filterId: string }) {
 
 export function SiteHeader() {
   const { itemCount } = useCart();
+  const categories = useStoreCategories();
+  const categoryLinks = useMemo<CategoryNavLink[]>(() => categories.map((category) => ({
+    label: category,
+    href: `/tienda?categoria=${encodeURIComponent(category)}#catalogo`,
+  })), [categories]);
+  const navigation = useMemo<CategoryNavLink[]>(() => [
+    { label: "TIENDA", href: "/tienda" },
+    ...categoryLinks.map((link) => ({ ...link, label: link.label.toLocaleUpperCase("es") })),
+    { label: "PEDIDOS ESPECIALES", href: "mailto:contacto@dmaestros.cl?subject=Pedido%20especial" },
+  ], [categoryLinks]);
 
   return (
     <header className="site-header">
@@ -64,7 +60,7 @@ export function SiteHeader() {
           <Link className="header-action cart-header-action" href="/carrito" aria-label={`Carro, ${itemCount} producto${itemCount === 1 ? "" : "s"}`}><HeaderIcon name="cart" /><span>Carro</span>{itemCount > 0 && <b className="cart-count">{itemCount}</b>}</Link>
         </nav>
       </div>
-      <div className="mobile-menu-reference"><MobileMenu /></div>
+      <div className="mobile-menu-reference"><MobileMenu links={categoryLinks} /></div>
       <nav className="navline" aria-label="Navegación principal">
         <ResponsiveCategoryNav links={navigation} className="desktop-links" ariaLabel="Categorías" />
       </nav>
