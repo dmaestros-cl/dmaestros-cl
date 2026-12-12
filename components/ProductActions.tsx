@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { trackProduct } from "@/components/MetaPixel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
@@ -10,7 +12,22 @@ function CartIcon() {
 }
 
 export function ProductActions({ product, whatsappNumber, compact = false }: { product: CatalogProduct; whatsappNumber: string; compact?: boolean }) {
-  const { addToCart } = useCart();
+  const { addToCart, items } = useCart();
+  const viewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (compact || viewed.current === product.sku) return;
+    viewed.current = product.sku;
+    trackProduct("ViewContent", product);
+  }, [compact, product]);
+
+  function addProduct() {
+    const existing = items.find(item => item.product.sku === product.sku);
+    addToCart(product);
+    if (!existing || !product.stock || existing.quantity < product.stock) {
+      trackProduct("AddToCart", product);
+    }
+  }
+
   const router = useRouter();
   const details = `/productos/${encodeURIComponent(product.slug || product.sku)}`;
   const digits = whatsappNumber.replace(/\D/g, "");
@@ -27,8 +44,8 @@ export function ProductActions({ product, whatsappNumber, compact = false }: { p
     ) : product.available === false ? (
       <button className="product-primary-action" type="button" disabled>Agotado</button>
     ) : <>
-      <button className="product-cart-icon" type="button" aria-label={`Agregar ${product.name} al carrito`} title="Agregar al carrito" onClick={() => addToCart(product)}><CartIcon /><span className="cart-add-plus" aria-hidden="true">+</span></button>
-      <button className="product-primary-action" type="button" onClick={() => { addToCart(product); router.push("/carrito"); }}>Comprar</button>
+      <button className="product-cart-icon" type="button" aria-label={`Agregar ${product.name} al carrito`} title="Agregar al carrito" onClick={() => addProduct()}><CartIcon /><span className="cart-add-plus" aria-hidden="true">+</span></button>
+      <button className="product-primary-action" type="button" onClick={() => { addProduct(); router.push("/carrito"); }}>Comprar</button>
     </>}
   </div>;
 }
