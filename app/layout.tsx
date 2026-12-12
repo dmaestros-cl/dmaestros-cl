@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartProvider } from "@/components/CartProvider";
+import { MetaPixel } from "@/components/MetaPixel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { NavigationScrollReset } from "@/components/NavigationScrollReset";
 import { StoreCategoriesProvider } from "@/components/StoreCategoriesProvider";
@@ -17,6 +18,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="es" data-scroll-behavior="smooth">
       <body>
+        <MetaPixel />
         <CartProvider>
           <StoreCategoriesProvider categories={categories}>{children}</StoreCategoriesProvider>
           <SiteFooter />
