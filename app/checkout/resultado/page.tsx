@@ -1,3 +1,4 @@
+import { MetaPurchase } from "@/components/MetaPixel";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
@@ -66,6 +67,9 @@ export default async function PaymentResultPage() {
         {receipt && !paid && !canRetry && <form action="/api/payments/webpay/status" method="POST"><button type="submit">Consultar estado del pago</button></form>}
         <Link href={canRetry ? "/checkout" : paid ? "/tienda" : "/informacion/contacto"}>{canRetry ? "Volver a intentar" : paid ? "Seguir comprando" : "Contactar a DMaestros"}</Link>
       </div>
+      {paid && receipt.environment === "production" && receipt.paidLines && receipt.paidLines.length > 0 && (
+        <MetaPurchase transactionId={receipt.id} amount={Number(receipt.amount)} lines={receipt.paidLines} />
+      )}
       {receipt && <WebpayCartSync attemptId={receipt.id} receiptId={receipt.receipt_id} paidLines={paid ? receipt.paidLines : null} canRetry={canRetry} />}
     </section>
   </main></div>;
