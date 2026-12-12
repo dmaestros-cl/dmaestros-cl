@@ -42,6 +42,8 @@ export function MetaPixel() {
             n.queue=[];t=b.createElement(e);t.async=true;t.src=v;
             s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)
           }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          // Route changes are tracked by usePathname above.
+          fbq.disablePushState = true;
           fbq('set', 'autoConfig', false, '${pixelId}');
           fbq('init', '${pixelId}');
         }
